@@ -3,25 +3,24 @@
 <head>
 <meta charset="utf-8">
 <title>Luca Genoria</title>
-<meta name="description" content="Luca Genoria, Asset Manager per fotovoltaico e batterie. Un impianto simulato da far funzionare, tra le Dolomiti.">
+<meta name="description" content="Luca Genoria, Asset Manager per fotovoltaico e sistemi di accumulo (BESS). Percorso, competenze e un impianto simulato da esplorare.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="canonical" href="https://genoria.it/">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://genoria.it/">
 <meta property="og:title" content="Luca Genoria">
-<meta property="og:description" content="Asset Manager per fotovoltaico e batterie">
+<meta property="og:description" content="Asset Manager per fotovoltaico e sistemi di accumulo (BESS)">
 <meta property="og:image" content="https://genoria.it/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#2f7fd0">
-<link rel="preload" href="title.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="body.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-@font-face{font-family:Title;src:url(title.woff2) format("woff2");font-weight:100 900;font-display:swap}
 @font-face{font-family:Body;src:url(body.woff2) format("woff2");font-weight:100 900;font-display:swap}
 :root{--ink:#0a2540;--veil:#e3f1fa;--s1:#2f7fd0;--s2:#8fc4ec;--s3:#e6f3fa;--band:rgba(255,255,255,.992);--bink:#0a2540;
-  --sun:#ffc629;--bat:#12a566;--out:#f2622e;--pad:clamp(18px,4vw,56px);--hud:104px;
+  --navy:#0a2540;--sun:#f2b92b;--bat:#12a566;--out:#f2622e;--pad:clamp(18px,4vw,56px);--hud:104px;
   --pt:env(safe-area-inset-top,0px);--pb:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box;min-width:0}
 html{background:#2f7fd0}
@@ -30,22 +29,21 @@ body{margin:0;color:var(--ink);font:400 clamp(17px,1.25vw,21px)/1.45 Body,system
 a{color:inherit}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
 :focus-visible{outline:3px solid currentColor;outline-offset:3px;border-radius:4px}
-h1,h2{font-family:Title,"Arial Narrow",sans-serif;font-weight:800;margin:0;text-wrap:balance}
+h1,h2{font-weight:700;letter-spacing:-.022em;margin:0;text-wrap:balance}
 
 #sky,#gl,#stars{position:fixed;inset:0;pointer-events:none;width:100%;height:100lvh}
 #sky{background:linear-gradient(var(--s1),var(--s2) 34%,var(--s3) 60%)}
 #gl{opacity:0;transition:opacity .9s}.live #gl{opacity:1}
-#name{position:fixed;left:0;right:0;top:0;text-align:center;font-size:min(18.5vw,31svh);line-height:.8;letter-spacing:-.012em;white-space:nowrap;color:#fff;will-change:transform;pointer-events:none}
-@media(max-aspect-ratio:4/5){#name{font-size:min(38vw,22svh);line-height:.82;white-space:normal}#name span{display:block}}
+#name{font-size:clamp(46px,min(8.4vw,20svh),136px);line-height:.95;letter-spacing:-.035em}
 
 header{position:fixed;z-index:6;top:0;left:0;right:0;padding:calc(12px + var(--pt)) var(--pad) 0;display:flex;justify-content:flex-end;align-items:center;gap:4px;font-weight:650;font-size:17px}
-header nav,.lang{background:var(--band);color:var(--bink);border-radius:24px;padding:2px}
-header nav{display:flex;gap:22px;padding:2px 22px}
-header nav button{height:44px}
-header nav button:hover,header nav button[aria-current=true]{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:6px}
-.lang{display:flex}.lang button{min-width:44px;height:44px;border-radius:22px}
+header nav,.lang,#mb{background:var(--band);color:var(--bink);border-radius:8px;padding:2px}
+header nav{display:flex;gap:22px;padding:2px 20px}
+header nav button,#mb{height:44px}#mb{height:48px;padding:0 16px;display:none}
+header nav button:hover,header nav button[aria-current=true]{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px}
+.lang{display:flex}.lang button{min-width:44px;height:44px;border-radius:6px}
 .lang button[aria-pressed=true]{box-shadow:inset 0 0 0 2px currentColor}
-@media(max-width:900px){header nav{display:none}.lang{flex-direction:column}}
+@media(max-width:900px){#mb{display:block}header nav{display:none;position:absolute;top:calc(100% + 6px);right:var(--pad);flex-direction:column;align-items:flex-start;gap:0;padding:6px 20px}header.open nav{display:flex}header nav button{min-width:150px;text-align:left}}
 
 main{position:relative;z-index:3}
 section{height:230svh;position:relative}
@@ -53,20 +51,19 @@ section{height:230svh;position:relative}
 .c{position:sticky;top:0;height:100svh;padding:calc(clamp(70px,10svh,112px) + var(--pt)) var(--pad) calc(var(--hud) + 16px)}
 .live .c{position:fixed;left:0;right:0;pointer-events:none}.live .c>*{pointer-events:auto}
 .c::before{content:"";position:absolute;z-index:-1;inset:0;background:radial-gradient(ellipse 54% 70% at 6% 32%,var(--veil) 0 34%,transparent 100%);opacity:.86}
-.c h2{font-size:clamp(46px,min(7.6vw,14svh),124px);line-height:.88;letter-spacing:-.01em;max-width:12ch}
-#s2 h2{max-width:14ch;font-size:clamp(46px,min(6.4vw,12svh),104px)}
-.c p{max-width:35ch;margin:.9em 0 0;font-weight:560}
+.c h2{font-size:clamp(31px,min(4.3vw,8svh),66px);line-height:1.03;max-width:15ch}
+.c p{max-width:38ch;margin:.8em 0 0;font-weight:500}
 .links{display:flex;flex-wrap:wrap;gap:4px 24px;list-style:none;padding:0;margin:12px 0 0;font-weight:700}
 .links a{display:inline-flex;align-items:center;min-height:44px;text-underline-offset:.22em;text-decoration-thickness:2px}
 .links a:hover{text-decoration-thickness:4px}
 #s0 .c{display:flex;flex-direction:column;justify-content:flex-end;color:#fff}
 #s0 .c::before{background:linear-gradient(transparent 58%,rgba(6,38,44,.62) 88%);opacity:1}
-#s0 .role{font-weight:750;font-size:clamp(23px,2.5vw,38px);line-height:1.1;max-width:17ch;margin:0}
-.big{background:var(--sun);color:#0a2540;font-weight:750;padding:0 24px;height:52px;border-radius:26px}
-.big:hover{background:#ffd75e}
-#go{position:absolute;right:var(--pad);bottom:calc(var(--hud) + 24px + var(--pb))}
+#s0 .role{font-weight:600;font-size:clamp(19px,1.9vw,30px);line-height:1.2;max-width:none;margin:.55em 0 0}
+#s0 .act{display:flex;flex-wrap:wrap;align-items:center;gap:10px 26px;margin-top:20px}#s0 .links{margin:0}
+.big{background:var(--navy);color:#fff;font-weight:650;padding:0 22px;height:48px;border-radius:6px}
+.big:hover{background:#1b466f}
+#s0 .big{background:#fff;color:#0a2540}#s0 .big:hover{background:#e3edf5}
 @media(max-aspect-ratio:4/5){.c::before{inset:0 0 42% 0;background:linear-gradient(var(--veil) 52%,transparent)}#s0 .c::before{inset:0}}
-@media(max-width:640px){#s0 .links{margin-top:6px}#go{bottom:calc(var(--hud) + 92px)}#s0 .role{max-width:12ch;font-size:22px}}
 
 /* percorso */
 .cv{list-style:none;margin:1.1em 0 0;padding:0;max-width:31ch}
@@ -74,24 +71,35 @@ section{height:230svh;position:relative}
 .cv b{display:block;font-weight:780;font-size:1.16em}
 
 #s4 .c::before{background:radial-gradient(ellipse 46% 96% at 4% 50%,var(--veil) 0 52%,transparent 100%);opacity:.94}
-@media(max-aspect-ratio:4/5){#s4 .c::before{inset:0 0 10% 0;background:linear-gradient(var(--veil) 72%,transparent);opacity:.88}}
+@media(max-aspect-ratio:4/5){#s4 .c::before{inset:0 0 26% 0;background:linear-gradient(var(--veil) 66%,transparent);opacity:.88}}
 
-/* gioco */
-#game{margin-top:16px;width:min(100%,560px);background:#fff;color:#0a2540;border-radius:14px;padding:14px 16px 16px;font-size:16px;line-height:1.3}
-#game .row{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
-#bars{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:3px;height:clamp(104px,19svh,168px);margin:8px 0 2px;touch-action:pan-y;user-select:none;-webkit-user-select:none}
-#bars button{position:relative;display:flex;align-items:flex-end;border-radius:5px;background:#eef3f7}
-#bars i{display:grid;place-items:start center;width:100%;border-radius:5px;background:#b9c8d6;font:800 19px/1.35 Body;color:#fff}
-#bars [data-s="1"] i{background:var(--bat)}#bars [data-s="2"] i{background:var(--out)}
+/* riquadri: analisi e batteria */
+.panel{margin-top:16px;width:min(100%,560px);background:#fff;color:#0a2540;border-radius:8px;padding:14px 16px 16px;font-size:16px;line-height:1.35}
+.panel .row{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.panel .cap{font-size:14px;font-weight:600;color:#3b5268}
+.panel p{margin:0;max-width:none}
+#bars{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:3px;height:clamp(96px,18svh,160px);margin:8px 0 2px;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+#bars button{position:relative;display:flex;align-items:flex-end;border-radius:3px;background:#eef3f7}
+#bars i{display:grid;place-items:start center;width:100%;border-radius:3px;background:#b9c8d6;font:700 18px/1.35 Body;color:#fff}
+#bars [data-s="1"] i{background:#0e8a55}#bars [data-s="2"] i{background:#24598c}
 #bars [data-now=true]{box-shadow:0 0 0 2px #0a2540}
 .ax{display:grid;grid-template-columns:repeat(4,1fr);font-size:13px;font-variant-numeric:tabular-nums;color:#4b6076}
-#game p{margin:0;max-width:none;font-weight:500}
-#money{white-space:nowrap;font:800 34px/1 Title;font-variant-numeric:tabular-nums}
-#game .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-#game .btns button{height:46px;border-radius:23px;padding:0 18px;font-weight:700}
-#game .btns button:not(.big){box-shadow:inset 0 0 0 2px #0a2540}
-.key{display:inline-block;width:.8em;height:.8em;border-radius:3px;vertical-align:-.04em}
-@media(max-width:640px){#s3 .c{padding-top:calc(16px + var(--pt))}#s3 h2{font-size:42px;padding-right:50px}#s3 .c>p{font-size:16px;margin-top:.4em;padding-right:44px}#game{margin-top:10px;padding:10px 12px 12px}}
+#money{flex:none;white-space:nowrap;font-size:26px;line-height:1;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.btns button{height:44px;border-radius:6px;padding:0 16px;font-weight:650}
+.btns button:not(.big){box-shadow:inset 0 0 0 1.5px #0a2540}
+#inv{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:4px;margin:8px 0 10px}
+#inv button{height:50px;border-radius:4px;background:#e6edf3;font-size:13px;line-height:1.25;font-variant-numeric:tabular-nums}
+#inv b{display:block;font-size:15px}
+#inv [data-low=true]{background:#f8cdb9}
+#inv [aria-pressed=true]{box-shadow:0 0 0 2px #0a2540}
+#pc{display:block;width:100%;height:clamp(64px,12svh,104px);margin:4px 0 0;overflow:visible}
+.lg{display:flex;gap:16px;font-size:13px;color:#3b5268}.lg svg{width:22px;height:8px;vertical-align:middle}
+#diag{margin-top:10px;font-size:15px}#diag b{display:block;font-size:16px}
+#diag p+p{margin-top:.35em}
+.key{display:inline-block;width:.75em;height:.75em;border-radius:2px;vertical-align:-.03em}
+@media(max-width:640px){#s1 .c,#s3 .c{padding-top:calc(70px + var(--pt))}#s1 .c>p,#s3 .c>p{font-size:16px;margin-top:.4em}#s1 h2,#s3 h2{font-size:28px}.panel{margin-top:10px;padding:10px 12px 12px}#diag{font-size:14px;margin-top:6px}.btns button{padding:0 10px;font-size:15px}#inv{gap:3px}#inv button{font-size:12px}#inv b{font-size:12.5px;letter-spacing:-.02em}}
+@media(max-height:760px) and (max-aspect-ratio:4/5){#s1 .c>p,#s3 .c>p{display:none}}
 
 /* sala controllo */
 #hud{position:fixed;z-index:5;left:0;right:0;bottom:0;height:calc(var(--hud) + var(--pb));padding:9px var(--pad) var(--pb);background:var(--band);color:var(--bink);font-variant-numeric:tabular-nums}
@@ -99,32 +107,36 @@ section{height:230svh;position:relative}
 #read b{font-weight:800}#read .t{font-weight:800;min-width:3.1em}#read .sim{margin-left:auto;opacity:.72;font-weight:500}
 #plot{position:relative;height:50px;margin-top:4px}
 #plot svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-#dot{position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;background:var(--sun);box-shadow:0 0 0 3px var(--band),0 0 0 5px var(--bink);pointer-events:none}
+#dot{position:absolute;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:var(--sun);box-shadow:0 0 0 2px var(--band),0 0 0 4px var(--bink);pointer-events:none}
 #t{position:absolute;inset:-8px 0;width:100%;height:66px;margin:0;opacity:0;cursor:grab;touch-action:pan-y}
 #t:focus-visible+#dot{outline:3px solid var(--bink);outline-offset:7px;border-radius:50%}
 #tk{display:flex;justify-content:space-between;font-size:13px;opacity:.75;margin-top:2px}
-@media(max-width:760px){#read{display:grid;grid-template-columns:auto auto auto;justify-content:space-between;font-size:13px;gap:0 10px}#read .t,#read .sim{display:none}#read b{display:block;font-size:17px;line-height:1.05}:root{--hud:130px}#plot{margin-top:12px}}
-@media(max-height:500px) and (min-aspect-ratio:1/1){:root{--hud:72px}#name{font-size:min(23.4vw,38svh)}.c{padding-top:18px}.c h2{font-size:40px;max-width:none}.c p{font-size:16px;margin-top:.4em;max-width:44ch}.links{margin-top:0}#s0 .role{max-width:none;font-size:20px}#go{bottom:86px}#tk{display:none}#plot{height:26px;margin-top:13px}#hud{padding-top:4px}.cv{display:flex;max-width:none;gap:18px;font-size:14px;padding-right:64px}.cv li{flex:1}
- #game{margin-top:8px;padding:8px 12px;display:grid;grid-template-columns:1fr auto;gap:0 14px;width:min(100%,680px)}#bars{height:88px;grid-column:1}.ax{grid-column:1}#game .btns{grid-column:2;grid-row:1/5;flex-direction:column;margin:0}#s3 .c>p{display:none}}
+@media(max-width:900px){#read{gap:6px 18px;font-size:14px}}
+@media(max-width:760px){#read{display:grid;grid-template-columns:auto auto auto;justify-content:space-between;font-size:13px;gap:0 10px}#read .t{display:none}#read .sim{grid-column:1/-1;margin:3px 0 0;opacity:.85}#read b{display:block;font-size:17px;line-height:1.05}:root{--hud:150px}#plot{margin-top:12px}}
+@media(min-width:900px) and (max-height:760px){.c h2{max-width:none}.c p{max-width:60ch}.panel{margin-top:12px}#pc{height:60px}}
+@media(max-height:600px) and (max-aspect-ratio:4/5){:root{--hud:148px}#s1 .c,#s3 .c,#s4 .c{padding-top:64px;padding-bottom:0}#s1 h2,#s3 h2{font-size:21px;max-width:none}.panel{padding:8px 10px}#pc{height:44px}#inv{margin:4px 0 6px}#inv button{height:44px}#diag{font-size:13px;line-height:1.25}#bars{height:72px;margin-top:4px}#game{font-size:14px}.btns{gap:6px;margin-top:6px}.btns button{padding:0 9px;font-size:14px}#s4 h2{font-size:25px;max-width:none}.cv{font-size:14px;margin-top:.6em}}
+@media(max-height:500px) and (min-aspect-ratio:1/1){:root{--hud:72px}#name{font-size:min(11vw,20svh)}.c{padding-top:18px}.c h2,#s1 h2,#s3 h2{font-size:28px;max-width:calc(100% - 200px)}#s1 .c,#s3 .c{padding-top:18px}.c p{font-size:16px;margin-top:.4em;max-width:44ch}.links{margin-top:0}#s0 .role{font-size:19px}#s0 .act{margin-top:10px}#tk{display:none}#plot{height:26px;margin-top:13px}#hud{padding-top:4px}.cv{display:flex;max-width:none;gap:18px;font-size:14px;margin-top:32px}.cv li{flex:1}
+ #s1 .c>p,#s3 .c>p{display:none}.panel{margin-top:20px;padding:8px 12px;display:grid;gap:0 14px;width:min(100%,700px)}#game{grid-template-columns:1fr auto}#bars{height:80px}#game>*{grid-column:1}#game .btns{grid-column:2;grid-row:1/5;flex-direction:column;margin:0}
+ #perf{grid-template-columns:1.15fr 1fr}#perf>*{grid-column:1}#perf #diag{grid-column:2;grid-row:1/5;margin:0;font-size:14px}#inv{margin:4px 0 6px}#inv button{height:44px;font-size:12px}#inv b{font-size:13px}#pc{height:60px}}
 
-.flat #sky{background:linear-gradient(#2f7fd0,#bfe0f4)}
-.flat #name{position:relative;padding-top:12svh}.flat body{color:#0a2540}
+.flat #sky{background:#e8f1f7}
+.flat body{color:#0a2540}
 .flat section{height:auto!important}.flat .c{position:static;height:auto;padding-block:8svh;opacity:1!important;visibility:visible!important}
-.flat #s0 .c{color:#0a2540}.flat .c::before,.flat #hud,.flat #go,.flat #s3,.flat header nav{display:none}
+.flat #s0 .c{color:#0a2540}.flat .c::before,.flat #hud,.flat #go,.flat #s3,.flat #perf,.flat header nav,.flat #mb{display:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <div id="sky" aria-hidden="true"></div>
 <canvas id="stars" aria-hidden="true"></canvas>
-<h1 id="name"><span>Luca</span> <span>Genoria</span></h1>
 <canvas id="gl" aria-hidden="true"></canvas>
 
 <header>
+  <button id="mb" aria-expanded="false" aria-controls="nav">Menu</button>
   <nav id="nav" aria-label="Sezioni / Sections">
     <button data-i="1"><span class="it">Fotovoltaico</span><span class="en">Solar</span></button>
     <button data-i="2"><span class="it">Batterie</span><span class="en">Batteries</span></button>
-    <button data-i="3"><span class="it">Prova tu</span><span class="en">Your turn</span></button>
+    <button data-i="3"><span class="it">Simulazione</span><span class="en">Simulation</span></button>
     <button data-i="4"><span class="it">Percorso</span><span class="en">Background</span></button>
     <button data-i="5"><span class="it">Contatti</span><span class="en">Contact</span></button>
   </nav>
@@ -135,58 +147,65 @@ section{height:230svh;position:relative}
 
 <main>
 <section id="s0"><div class="c">
-  <p class="role"><span class="it">Asset Manager per fotovoltaico e batterie</span><span class="en">Asset Manager for solar and battery storage</span></p>
-  <ul class="links">
-    <li><a href="https://www.linkedin.com/in/lucagenoria/">LinkedIn</a></li>
-    <li><a href="https://www.instagram.com/lucagenoria">Instagram</a></li>
-  </ul>
-  <button id="go" class="big"><span class="it">Visita l’impianto</span><span class="en">Tour the plant</span></button>
+  <h1 id="name">Luca Genoria</h1>
+  <p class="role"><span class="it">Asset Manager, fotovoltaico e sistemi di accumulo (BESS)</span><span class="en">Asset Manager, solar and battery storage (BESS)</span></p>
+  <div class="act">
+    <button id="go" class="big"><span class="it">Visita l’impianto</span><span class="en">Tour the plant</span></button>
+    <ul class="links"><li><a href="https://www.linkedin.com/in/lucagenoria/">LinkedIn</a></li></ul>
+  </div>
 </div></section>
 
 <section id="s1"><div class="c">
-  <h2><span class="it">Il sole è gratis, il resto va seguito</span><span class="en">Sunshine is free, the rest needs looking after</span></h2>
+  <h2><span class="it">Produzione attesa e produzione reale</span><span class="en">Expected and actual output</span></h2>
   <p><span class="it">In Sunprime sono Asset Manager per fotovoltaico e batterie. Confronto quello che un impianto produce con quello che dovrebbe produrre e, se manca qualcosa, cerco il perché.</span><span class="en">At Sunprime I’m Asset Manager for solar and battery storage. I compare what a plant produces with what it should produce and, when something is missing, I find out why.</span></p>
+  <div id="perf" class="panel">
+    <div class="cap"><span class="it">Energia prodotta su attesa, per inverter (dati simulati)</span><span class="en">Actual over expected energy, by inverter (simulated data)</span></div>
+    <div id="inv" role="group" aria-label="Inverter"></div>
+    <div class="lg"><span><svg viewBox="0 0 22 8" aria-hidden="true"><path d="M0 4H22" stroke="#24598c" stroke-width="3"/></svg> <span class="it">Reale</span><span class="en">Actual</span></span><span><svg viewBox="0 0 22 8" aria-hidden="true"><path d="M0 4H22" stroke="#0a2540" stroke-width="2" stroke-dasharray="5 3"/></svg> <span class="it">Attesa</span><span class="en">Expected</span></span></div>
+    <svg id="pc" viewBox="0 0 480 100" preserveAspectRatio="none" aria-hidden="true"><path id="pm" fill="#24598c" fill-opacity=".16" stroke="#24598c" stroke-width="2.5" vector-effect="non-scaling-stroke"/><path id="pe" fill="none" stroke="#0a2540" stroke-width="1.8" stroke-dasharray="5 4" vector-effect="non-scaling-stroke"/></svg>
+    <div id="diag" aria-live="polite"></div>
+  </div>
 </div></section>
 
 <section id="s2"><div class="c">
-  <h2><span class="it">La batteria porta il mezzogiorno alla sera</span><span class="en">Batteries carry noon into the evening</span></h2>
-  <p><span class="it">Si carica quando il sole abbonda e l’energia vale poco, restituisce quando serve. Decidere quando farlo è la parte che mi piace di più.</span><span class="en">They charge when the sun is plentiful and energy is cheap, and give it back when it’s needed. Deciding when is the part I like best.</span></p>
+  <h2><span class="it">L’accumulo sposta l’energia nelle ore in cui serve</span><span class="en">Storage moves energy to the hours that need it</span></h2>
+  <p><span class="it">La batteria si carica quando la produzione solare è alta e i prezzi sono bassi, e restituisce energia quando la domanda e i prezzi salgono.</span><span class="en">The battery charges when solar output is high and prices are low, then delivers energy when demand and prices rise.</span></p>
 </div></section>
 
 <section id="s3"><div class="c">
-  <h2><span class="it">Prova a gestirla tu</span><span class="en">Now you run it</span></h2>
-  <p><span class="it">Batteria da 20 MWh. Tocca le barre: una volta carichi, due volte scarichi.</span><span class="en">A 20 MWh battery. Tap the bars: once to charge, twice to discharge.</span></p>
-  <div id="game">
-    <div class="row"><span><span class="it">Prezzo dell’energia, €/MWh (simulato)</span><span class="en">Energy price, €/MWh (simulated)</span></span></div>
+  <h2><span class="it">Programmare la batteria</span><span class="en">Scheduling the battery</span></h2>
+  <p><span class="it">Batteria da 5 MW e 20 MWh. Seleziona una fascia oraria: un tocco per caricare, due per scaricare.</span><span class="en">A 5 MW, 20 MWh battery. Select a time slot: tap once to charge, twice to discharge.</span></p>
+  <div id="game" class="panel">
+    <div class="cap"><span class="it">Prezzo dell’energia, €/MWh (simulato)</span><span class="en">Energy price, €/MWh (simulated)</span></div>
     <div id="bars" role="group" aria-label="Piano della batteria / Battery plan"></div>
     <div class="ax" aria-hidden="true"><span>00</span><span>06</span><span>12</span><span>18</span></div>
     <div class="row" style="margin-top:8px"><p id="msg" aria-live="polite"></p><span id="money">0 €</span></div>
     <div class="btns">
-      <button id="play" class="big"><span class="it">Avvia la giornata</span><span class="en">Run the day</span></button>
-      <button id="best"><span class="it">Piano migliore</span><span class="en">Best plan</span></button>
+      <button id="play" class="big"><span class="it">Simula la giornata</span><span class="en">Run the day</span></button>
+      <button id="best"><span class="it">Piano ottimale</span><span class="en">Optimal plan</span></button>
       <button id="clear"><span class="it">Azzera</span><span class="en">Clear</span></button>
     </div>
   </div>
 </div></section>
 
 <section id="s4"><div class="c">
-  <h2><span class="it">Prima, le Olimpiadi</span><span class="en">Before this, the Olympics</span></h2>
+  <h2><span class="it">Esperienza e formazione</span><span class="en">Experience and education</span></h2>
   <ul class="cv">
     <li><b>Asset Manager, PV &amp; BESS</b>Sunprime, <span class="it">oggi</span><span class="en">today</span></li>
     <li><b>Energy Engineer</b>Fondazione Milano Cortina 2026, <span class="it">dieci mesi fino a marzo 2026</span><span class="en">ten months until March 2026</span></li>
     <li><b><span class="it">Ingegneria energetica</span><span class="en">Energy Engineering</span></b><span class="it">Laurea magistrale, Libera Università di Bolzano</span><span class="en">Master’s degree, Free University of Bozen-Bolzano</span></li>
-    <li><b><span class="it">Ingegneria civile</span><span class="en">Civil Engineering</span></b><span class="it">I miei primi studi, da cui è partito tutto</span><span class="en">My first studies, where it all started</span></li>
+    <li><b><span class="it">Ingegneria civile</span><span class="en">Civil Engineering</span></b><span class="it">Studi precedenti</span><span class="en">Earlier studies</span></li>
   </ul>
 </div></section>
 
 <section id="s5"><div class="c">
-  <h2><span class="it">E quando nevica, si scia</span><span class="en">And when it snows, I ski</span></h2>
-  <p><span class="it">Sono anche maestro di sci. Ogni tanto insegno ancora, a Cortina d’Ampezzo con la scuola M’Over.</span><span class="en">I’m also a ski instructor. Now and then I still teach, in Cortina d’Ampezzo with the M’Over ski school.</span></p>
+  <h2><span class="it">Contatti</span><span class="en">Contact</span></h2>
   <ul class="links">
     <li><a href="https://www.linkedin.com/in/lucagenoria/">LinkedIn</a></li>
     <li><a href="https://www.instagram.com/lucagenoria">Instagram</a></li>
     <li><a href="https://www.facebook.com/luca.genoria/">Facebook</a></li>
   </ul>
+  <p><span class="it">Sono anche maestro di sci: ogni tanto insegno a Cortina d’Ampezzo con la scuola M’Over.</span><span class="en">I’m also a ski instructor: now and then I teach in Cortina d’Ampezzo with the M’Over ski school.</span></p>
 </div></section>
 </main>
 
@@ -196,11 +215,11 @@ section{height:230svh;position:relative}
     <span><i class="key" style="background:var(--sun)"></i> <span class="it">Fotovoltaico</span><span class="en">Solar</span> <b id="pv"></b></span>
     <span><i class="key" style="background:var(--bat)"></i> <span class="it">Batteria</span><span class="en">Battery</span> <b id="bt"></b></span>
     <span><span class="it">Verso la rete</span><span class="en">To the grid</span> <b id="gr"></b></span>
-    <span class="sim"><span class="it">Impianto simulato. Trascina il sole.</span><span class="en">Simulated plant. Drag the sun.</span></span>
+    <span class="sim"><span class="it">Impianto simulato. Trascina il cursore.</span><span class="en">Simulated plant. Drag the marker.</span></span>
   </div>
   <div id="plot">
     <svg viewBox="0 0 960 50" preserveAspectRatio="none" aria-hidden="true">
-      <path id="a0" fill="#ffc629" opacity=".55"/><path id="b1" fill="none" stroke="#12a566" stroke-width="3.5" vector-effect="non-scaling-stroke"/>
+      <path id="a0" fill="#f2b92b" opacity=".55"/><path id="b1" fill="none" stroke="#12a566" stroke-width="3.5" vector-effect="non-scaling-stroke"/>
       <path d="M0 50H960" stroke="currentColor" stroke-width="1.5" vector-effect="non-scaling-stroke"/>
     </svg>
     <input id="t" type="range" min="0" max="23.95" step=".05" aria-label="Ora del giorno / Time of day"><div id="dot"></div>

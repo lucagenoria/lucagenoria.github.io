@@ -1,4 +1,4 @@
-// genoria.it: un impianto fotovoltaico con batterie. Lo scroll muove la camera, il sole (in basso) muove l'ora.
+// genoria.it: un impianto fotovoltaico con batterie. Lo scroll muove la camera, il cursore in basso muove l'ora.
 const $ = id => document.getElementById(id), root = document.documentElement;
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const mix = (a, b, t) => a + (b - a) * t;
@@ -13,7 +13,7 @@ function lang(l) {
 }
 let saved; try { saved = localStorage.getItem('lang'); } catch {}
 lang(saved || ((navigator.language || 'it').startsWith('it') ? 'it' : 'en'));
-$('it').onclick = () => { lang('it'); talk(); }; $('en').onclick = () => { lang('en'); talk(); };
+$('it').onclick = () => { lang('it'); talk(); perf(); }; $('en').onclick = () => { lang('en'); talk(); perf(); };
 
 /* ---------- colori per ora del giorno ---------- */
 const HK = [0, 5, 6.4, 8.6, 12.5, 16.5, 19.1, 20.4, 21.6, 24];
@@ -34,7 +34,18 @@ const css = c => `rgb(${c.map(v => Math.round(v * 255)).join()})`;
 
 /* ---------- impianto: 10 MWp di pannelli, batteria 5 MW / 20 MWh ---------- */
 const PRICE = [92, 85, 88, 113, 100, 53, 34, 47, 100, 152, 141, 109], CAP = 20, EFF = .9; // un valore ogni due ore
-const pvAt = (h, w = 0) => { h = (h % 24 + 24) % 24; const f = (a, b, p, e) => h <= a || h >= b ? 0 : p * Math.sin(Math.PI * (h - a) / (b - a)) ** e; return mix(f(5.6, 20.4, 8.9, .62), f(7.9, 16.5, 5.4, .75), w); };
+const pvEx = (h, w = 0) => { h = (h % 24 + 24) % 24; const f = (a, b, p, e) => h <= a || h >= b ? 0 : p * Math.sin(Math.PI * (h - a) / (b - a)) ** e; return mix(f(5.6, 20.4, 8.9, .62), f(7.9, 16.5, 5.4, .75), w); };
+/* nove inverter; tre hanno un'anomalia (simulata). pvEx = produzione attesa, pvAt = reale */
+const LOCK = .7, NI = 9;
+function sunTilt(h) { const t = clamp((h - 5.6) / 14.8), az = (60 + 240 * t) * Math.PI / 180, el = Math.max(6, 60 * Math.sin(Math.PI * t)) * Math.PI / 180; return Math.atan(Math.sin(az) * Math.cos(el) / Math.sin(el)); }
+function fac(k, h, w = 0) {
+  const ok = .985 - (k * 7 % 5) * .003;
+  if (k === 4) return ok * (1 - .8 * (1 - ss(-.3, 1, Math.cos(LOCK - sunTilt(h)))) / 3 * (1 - w)); // una fila di inseguitori su tre ferma verso est
+  if (k === 5) return Math.min(ok, 6.6 / Math.max(.01, pvEx(h, w)));                              // potenza limitata nelle ore centrali
+  if (k === 7) return ok * .875;                                                                 // una stringa su otto scollegata
+  return ok;
+}
+const pvAt = (h, w = 0) => { h = (h % 24 + 24) % 24; const e = pvEx(h, w); if (!e) return 0; let s = 0; for (let k = 0; k < NI; k++) s += fac(k, h, w); return e * s / NI; };
 function run(plan) { // piano: 0 fermo, 1 carica, 2 scarica
   let e = 0, eur = 0; const soc = [], pow = [], cash = [];
   for (let i = 0; i < 480; i++) {
@@ -49,7 +60,28 @@ const BEST = (() => { let m = [{ v: 0, p: [] }, null, null]; for (let b = 0; b <
 let plan = new Array(12).fill(0), touched = false, sim = run(BEST); const bestEur = run(BEST).eur;
 const ix = h => clamp(((h % 24 + 24) % 24) / .05 | 0, 0, 479);
 
-/* ---------- gioco ---------- */
+/* ---------- analisi delle prestazioni ---------- */
+let sel = 4;
+const dayE = (k, real) => { let e = 0; for (let h = 0; h < 24; h += .1) e += pvEx(h) / NI * (real ? fac(k, h) : 1) * .1; return e; };
+const EXP = dayE(0, false), ACT = Array.from({ length: NI }, (_, k) => dayE(k, true));
+$('inv').innerHTML = ACT.map((a, k) => `<button data-k="${k}" data-low="${a / EXP < .96}"><b>${Math.round(a / EXP * 100)}%</b>0${k + 1}</button>`).join('');
+const DIAG = {
+  4: [['Al mattino la curva segue l’attesa, nel pomeriggio cala prima. È compatibile con una fila di inseguitori ferma verso est.', 'Prima verifica: angolo degli inseguitori e allarmi dei motori.'], ['The curve tracks expectations in the morning, then falls away in the afternoon. This is consistent with a tracker row stuck facing east.', 'First check: tracker angles and motor alarms.']],
+  5: [['Nelle ore centrali la curva si appiattisce. È compatibile con una limitazione di potenza dell’inverter, per esempio per temperatura.', 'Prima verifica: temperature e registro eventi dell’inverter.'], ['The curve flattens around midday. This is consistent with inverter derating, for example due to temperature.', 'First check: inverter temperatures and event log.']],
+  7: [['La perdita è proporzionale per tutto il giorno. È compatibile con stringhe scollegate.', 'Prima verifica: correnti di stringa e fusibili.'], ['The loss is proportional all day long. This is consistent with disconnected strings.', 'First check: string currents and fuses.']]
+};
+function perf() {
+  const it = IT(), gap = ACT[sel] - EXP, n = v => v.toFixed(1).replace('-', '−').replace('.', it ? ',' : '.'), d = DIAG[sel], y = v => (98 - v * 92).toFixed(1), top = pvEx(13);
+  let e = '', m = 'M0 98';
+  for (let i = 0; i <= 120; i++) { const h = 4 + i * .15, v = pvEx(h) / top; e += `${i ? 'L' : 'M'}${i * 4} ${y(v)}`; m += `L${i * 4} ${y(v * fac(sel, h))}`; }
+  $('pe').setAttribute('d', e); $('pm').setAttribute('d', m + 'L480 98');
+  [...$('inv').children].forEach((b, k) => { b.setAttribute('aria-pressed', k === sel); b.setAttribute('aria-label', `Inverter ${k + 1}, ${Math.round(ACT[k] / EXP * 100)}%`); });
+  const t = d ? d[it ? 0 : 1] : it ? ['Produzione in linea con l’attesa.', 'Nessuna verifica necessaria.'] : ['Output in line with expectations.', 'No check needed.'];
+  $('diag').innerHTML = `<b>Inverter 0${sel + 1}: ${n(gap)} MWh ${it ? 'al giorno' : 'per day'}</b><p>${t[0]}</p><p>${t[1]}</p>`;
+}
+$('inv').onclick = e => { const b = e.target.closest('button'); if (b) { sel = +b.dataset.k; perf(); wake(); } };
+
+/* ---------- programma della batteria ---------- */
 $('bars').innerHTML = PRICE.map((p, i) => `<button data-b="${i}" data-s="0"><i style="height:${p / 1.6}%"></i></button>`).join('');
 const bars = [...$('bars').children], num = v => Math.round(v).toLocaleString(IT() ? 'it-IT' : 'en-GB', { useGrouping: 'always' }) + ' €';
 let playing = 0;
@@ -58,10 +90,10 @@ function talk() {
   bars.forEach((b, i) => { b.dataset.s = plan[i]; b.firstChild.textContent = ['', '+', '−'][plan[i]]; b.setAttribute('aria-label', `${i * 2}:00, ${PRICE[i]} €/MWh, ${names[plan[i]]}`); });
   const e = run(plan).eur, k = Math.round(clamp(e / bestEur, -9, 1) * 100);
   if (!playing) $('money').textContent = num(e);
-  $('msg').textContent = !plan.some(Boolean) ? (it ? 'Compra quando costa poco, vendi quando vale tanto.' : 'Buy when it’s cheap, sell when it’s worth more.')
-    : e < 0 ? (it ? 'Così ci perdi. Manca la vendita?' : 'You’re losing money. Did you forget to sell?')
-    : k >= 100 ? (it ? 'Perfetto, meglio di così non si può.' : 'Perfect. It doesn’t get better than this.')
-    : it ? `Sei al ${k}% del massimo possibile.` : `That’s ${k}% of the best possible day.`;
+  $('msg').textContent = !plan.some(Boolean) ? (it ? 'Carica nelle ore a prezzo basso, scarica in quelle a prezzo alto.' : 'Charge when prices are low, discharge when they are high.')
+    : e < 0 ? (it ? 'Piano in perdita: la carica costa più di quanto rende la scarica.' : 'This plan loses money: charging costs more than discharging earns.')
+    : k >= 100 ? (it ? 'Piano ottimale per questi prezzi.' : 'Optimal plan for these prices.')
+    : it ? `Ricavo pari al ${k}% del piano ottimale.` : `Revenue at ${k}% of the optimal plan.`;
 }
 function setPlan() { touched = true; sim = run(plan); talk(); curve(); wake(); }
 $('bars').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; plan[b.dataset.b] = (plan[b.dataset.b] + 1) % 3; setPlan(); });
@@ -89,7 +121,11 @@ let off = 0, hour = 9, auto = 0, dirty = true;
 const wake = () => { dirty = true; };
 for (const e of ['wheel', 'touchstart', 'keydown', 'pointerdown']) addEventListener(e, () => { auto = 0; }, { passive: true });
 const goto = i => scrollTo({ top: tops[i], behavior: calm.matches ? 'auto' : 'smooth' });
-$('nav').onclick = e => { const b = e.target.closest('button'); if (b) goto(+b.dataset.i); };
+const menu = o => { $('mb').parentNode.classList.toggle('open', o); $('mb').setAttribute('aria-expanded', o); };
+$('mb').onclick = () => menu($('mb').getAttribute('aria-expanded') !== 'true');
+addEventListener('pointerdown', e => { if (!e.target.closest?.('header')) menu(false); });
+addEventListener('keydown', e => { if (e.key === 'Escape' && $('mb').getAttribute('aria-expanded') === 'true') { menu(false); $('mb').focus(); } });
+$('nav').onclick = e => { const b = e.target.closest('button'); if (b) { menu(false); goto(+b.dataset.i); } };
 $('go').onclick = () => { if (calm.matches) goto(1); else auto = { t: performance.now(), y: scrollY }; };
 $('t').addEventListener('input', e => { playing = 0; const b = baseHour(P0), m = (b % 24 + 24) % 24; off = +e.target.value - m; wake(); });
 
@@ -109,13 +145,13 @@ function page(f) {
   cards.forEach((c, i) => { const o = i === 5 ? ss(4.78, 4.93, f) : 1 - ss(.24, .42, Math.abs(f - i)); c.style.opacity = o; c.style.visibility = o < .01 ? 'hidden' : ''; });
   for (const b of $('nav').children) b.setAttribute('aria-current', +b.dataset.i === near);
   if (Math.abs(win - curveW) > .02 || (win === 1 && curveW !== 1) || (win === 0 && curveW !== 0)) { curveW = win; curve(); }
-  const i = ix(m), pv = pvAt(m, win), p = sim.pow[i];
-  $('clock').textContent = String(m | 0).padStart(2, '0') + ':' + String(m % 1 * 60 | 0).padStart(2, '0');
+  const i = ix(m), pv = pvAt(m, win), p = sim.pow[i], mm = Math.round(m * 60) % 1440;
+  $('clock').textContent = String(mm / 60 | 0).padStart(2, '0') + ':' + String(mm % 60).padStart(2, '0');
   $('pv').textContent = mw(pv); $('bt').textContent = Math.round(sim.soc[i] * 100) + '%'; $('gr').textContent = mw(pv - p);
   $('dot').style.left = m / .24 + '%'; $('dot').style.top = 100 - pv * 9.8 + '%'; if (document.activeElement !== $('t') || playing) $('t').value = m;
   bars.forEach((b, k) => { b.dataset.now = !!playing && k === (m / 2 | 0); }); if (playing) $('money').textContent = num(sim.cash[i]);
 }
-talk(); curve(); measure();
+talk(); perf(); curve(); measure();
 
 /* ====================================================================== */
 let T; try { T = await import('./three.module.min.js'); start(); } catch (e) { console.warn(e); root.classList.add('flat'); }
@@ -201,7 +237,7 @@ const U = { uSun: V3(), uSunC: V3(), uAmb: V3(), uFog: V3(), uW: { value: new T.
 const NOISE = `float h2(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}
 float fb(vec2 p){float s=0.,a=.5;for(int i=0;i<4;i++){s+=a*vn(p);p=mat2(1.6,1.2,-1.2,1.6)*p+7.3;a*=.5;}return s/.9375;}`;
-const FOG = `float dd=length(vW-cameraPosition);float fg=1.-exp(-pow(dd/2500.,1.5));fg=clamp(fg+(1.-exp(-dd/1700.))*.45*exp(-max(vW.y,0.)/70.),0.,.9);c=mix(c,uFog,fg);`;
+const FOG = `float dd=length(vW-cameraPosition);float fg=1.-exp(-pow(dd/2500.,1.5));fg=clamp(fg+(1.-exp(-dd/1700.))*.45*exp(-max(vW.y,0.)/70.),0.,.9);c=mix(c,uFog,fg);c=mix(vec3(dot(c,vec3(.3,.59,.11))),c,.8);`;
 const HEAD = `precision highp float;uniform vec3 uSun,uSunC,uAmb,uFog;uniform float uNight,uWin,uTilt,uTime;varying vec3 vW,vN;`;
 const terr = new T.ShaderMaterial({ uniforms: U,
   vertexShader: `attribute vec4 aS;attribute float aS5,aD;uniform vec4 uW;uniform float uW5;varying vec3 vW,vN;varying float vS,vD;
@@ -253,7 +289,11 @@ const land = new T.Mesh(G, terr); land.frustumCulled = false; scene.add(land);
 
 /* ---------- materiale per gli oggetti ---------- */
 const obj = (color, o = {}) => new T.ShaderMaterial({ uniforms: { ...U, uC: { value: new T.Vector3(...hex(color)) }, uE: { value: o.glow || 0 } }, side: o.two ? 2 : 0, transparent: !!o.fade, defines: o.defs || {},
-  vertexShader: `uniform float uTilt;varying vec3 vW,vN,vC;varying vec2 vU;void main(){mat4 m=modelMatrix;vC=vec3(1.);
+  vertexShader: `uniform float uTilt;varying vec3 vW,vN,vC;varying vec2 vU;
+  #ifdef PANEL
+  attribute float aK;uniform float uWin;
+  #endif
+  void main(){mat4 m=modelMatrix;vC=vec3(1.);
   #ifdef USE_INSTANCING
   m=m*instanceMatrix;
   #endif
@@ -262,7 +302,7 @@ const obj = (color, o = {}) => new T.ShaderMaterial({ uniforms: { ...U, uC: { va
   #endif
   vU=uv;vec3 sc=vec3(length(m[0].xyz),length(m[1].xyz),length(m[2].xyz));vec4 w=m*vec4(position,1.);vN=mat3(m)*(normal/(sc*sc));
   #ifdef PANEL
-  vec3 l=position*sc;float ca=cos(uTilt),sa=sin(uTilt);mat3 r=mat3(ca,-sa,0.,sa,ca,0.,0.,0.,1.);w=vec4(m[3].xyz+r*l,1.);vN=r*normal;
+  vec3 l=position*sc;float tl=mix(uTilt,.7,aK*(1.-uWin)),ca=cos(tl),sa=sin(tl);mat3 r=mat3(ca,-sa,0.,sa,ca,0.,0.,0.,1.);w=vec4(m[3].xyz+r*l,1.);vN=r*normal;
   #endif
   vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
   fragmentShader: HEAD + `uniform vec3 uC;uniform float uE;varying vec3 vC;varying vec2 vU;` + NOISE + `void main(){vec3 n=normalize(vN);if(!gl_FrontFacing)n=-n;vec3 al=uC*vC;float extra=0.;
@@ -306,11 +346,13 @@ const box = new T.BoxGeometry(1, 1, 1);
   }
   place(t, g, obj('#24502f', { defs: { TREE: 1 } }), c);
 }
+let panMesh, panInv, hot = -1;
 /* inseguitori: ruotano nello shader seguendo il sole */
 {
   const pan = [], tube = [], leg = [];
   for (let x = F.x0; x <= F.x1; x += F.pitch) for (let s = F.s0; s + 40 <= F.s1 + 6; s += 44) { pan.push([x, 2.8, -s - 20, 4.2, .1, 40]); tube.push([x, 2.68, -s - 20, .2, .2, 40.6]); for (let k = 0; k < 5; k++) leg.push([x, 1.3, -s - 2 - k * 9, .2, 2.8, .26]); }
-  place(pan, box, obj('#102a63', { defs: { PANEL: 1 } })); place(tube, box, obj('#a9b4bf')); place(leg, box, obj('#a9b4bf'));
+  const pb = box.clone(); pb.setAttribute('aK', new T.InstancedBufferAttribute(new Float32Array(pan.map(p => Math.round((p[0] - F.x0) / F.pitch) === 13 ? 1 : 0)), 1)); // fila ferma dell'inverter 05
+  panMesh = place(pan, pb, obj('#102a63', { defs: { PANEL: 1 } }), pan.map(() => [1, 1, 1])); panInv = pan.map(p => Math.round((p[0] - F.x0) / F.pitch) / 3 | 0); place(tube, box, obj('#a9b4bf')); place(leg, box, obj('#a9b4bf'));
   // recinzione
   const po = [], ra = [], fx0 = -206, fx1 = 50, fs0 = 684, fs1 = 1092;
   for (let x = fx0; x <= fx1; x += 8) for (const s of [fs0, fs1]) po.push([x, 1.1, -s, .12, 2.2, .12]);
@@ -354,7 +396,7 @@ const flows = [];
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(v, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(u, 2)); g.setIndex(ix);
     const m = new T.ShaderMaterial({ transparent: true, depthWrite: false, side: 2, uniforms: { uT: { value: 0 }, uP: { value: 1 }, uK: { value: new T.Vector3(...hex(col)) } },
       vertexShader: `varying vec2 vU;varying float vD;void main(){vU=uv;vec4 p=viewMatrix*vec4(position,1.);vD=-p.z;gl_Position=projectionMatrix*p;}`,
-      fragmentShader: `varying vec2 vU;varying float vD;uniform float uT,uP;uniform vec3 uK;void main(){float e=1.-abs(vU.y);float f=fract(vU.x/14.-uT);float d=smoothstep(0.,.55,f)*smoothstep(1.,.86,f);float a=smoothstep(0.,.35,e)*(.28+.72*d)*uP;gl_FragColor=vec4(mix(uK,vec3(1.),d*smoothstep(.45,1.,e)*.75),a);}` });
+      fragmentShader: `varying vec2 vU;varying float vD;uniform float uT,uP;uniform vec3 uK;void main(){float e=1.-abs(vU.y);float f=fract(vU.x/14.-uT);float d=smoothstep(0.,.55,f)*smoothstep(1.,.86,f);float a=smoothstep(0.,.35,e)*(.28+.72*d)*uP;gl_FragColor=vec4(mix(uK,vec3(1.),d*smoothstep(.45,1.,e)*.35),a*.8);}` });
     const o = new T.Mesh(g, m); o.renderOrder = 2; o.frustumCulled = false; scene.add(o); flows.push(m); return m;
   };
   line([[-196, 686.6], [66, 686.6], [66, 700]], '#ffc629', .95);   // dai pannelli al nodo
@@ -400,7 +442,7 @@ const WL = 54, amp = s => 6.6 * ss(4, 50, s) * (1 - ss(END - 50, END, s) * .9);
 const pathX = s => mid(s) + amp(s) * Math.sin(s * 2 * Math.PI / WL);
 const sk = new T.Group(), body = new T.Group(); sk.add(body); scene.add(sk);
 {
-  const red = obj('#e02d2b'), dark = obj('#16234d'), white = obj('#f7f9fc'), skin = obj('#1b2036');
+  const red = obj('#1f5688'), dark = obj('#16234d'), white = obj('#f7f9fc'), skin = obj('#1b2036');
   const limb = (a, b, r, m, par = body, r2 = r) => { const A = new T.Vector3(...a), B = new T.Vector3(...b), v = B.clone().sub(A), l = v.length(); const g = new T.CylinderGeometry(r2, r, l, 10); const o = new T.Mesh(g, m); o.position.copy(A).addScaledVector(v, .5); o.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), v.normalize()); par.add(o); for (const [p, q] of [[A, r], [B, r2]]) { const e = new T.Mesh(new T.SphereGeometry(q, 10, 8), m); e.position.copy(p); par.add(e); } };
   for (const x of [-.2, .2]) {
     const s1 = new T.Mesh(box, red); s1.scale.set(.11, .035, 1.75); s1.position.set(x, .03, -.1); body.add(s1);
@@ -424,7 +466,8 @@ const track = new T.Mesh(ribbon(pathX, SK0 - 40, END, TN), trMat); track.frustum
 
 /* spruzzi e fiocchi */
 const PN = 150, pp = new Float32Array(PN * 3).fill(-999), pv3 = new Float32Array(PN * 3), pl = new Float32Array(PN); let pi = 0;
-const pg = new T.BufferGeometry(); pg.setAttribute('position', new T.BufferAttribute(pp, 3)); const pm = new T.PointsMaterial({ color: 0xffffff, size: .3, transparent: true, opacity: .85, depthWrite: false }), spray = new T.Points(pg, pm); spray.frustumCulled = false; scene.add(spray);
+const pg = new T.BufferGeometry(); pg.setAttribute('position', new T.BufferAttribute(pp, 3)); const pcv = document.createElement('canvas'); pcv.width = pcv.height = 32; { const x = pcv.getContext('2d'), g = x.createRadialGradient(16, 16, 0, 16, 16, 16); g.addColorStop(0, '#fff'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 32, 32); }
+const pm = new T.PointsMaterial({ map: new T.CanvasTexture(pcv), color: 0xffffff, size: .3, transparent: true, opacity: .85, depthWrite: false }), spray = new T.Points(pg, pm); spray.frustumCulled = false; scene.add(spray);
 const FN = small ? 700 : 1500, fp = new Float32Array(FN * 3); for (let i = 0; i < FN * 3; i++) fp[i] = rnd();
 const fg = new T.BufferGeometry(); fg.setAttribute('position', new T.BufferAttribute(fp, 3));
 const flake = new T.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { uTime: U.uTime, uA: { value: 0 }, uPx: { value: 1 } },
@@ -442,7 +485,7 @@ function size() {
 let ptr = 0, px = 0, lastS = SK0, lastSoc = -1, ft = [0, 0, 0, 0];
 addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { ptr = e.clientX / innerWidth - .5; wake(); } }, { passive: true });
 addEventListener('resize', size);
-const nameEl = $('name'), v1 = new T.Vector3(), v2 = new T.Vector3(), va = new T.Vector3(), vb = new T.Vector3();
+const v1 = new T.Vector3(), v2 = new T.Vector3(), va = new T.Vector3(), vb = new T.Vector3();
 // posizioni della camera [x, y, s] e punto guardato, per orizzontale e verticale
 const POSE = [
   { p: [-8, 60, 540], t: [4, 100, 1540] }, { p: [-70, 8.2, 672], t: [-52, 9, 1000] }, { p: [80, 6.2, 690], t: [86, 5.4, 718] },
@@ -466,6 +509,9 @@ function frame(f, dt, now) {
   const FP = [pvp / 9, 0, Math.abs(pw) / 5, Math.abs(pvp - pw) / 9], sg = [1, 1, Math.sign(pw) || 1, Math.sign(pvp - pw) || 1];
   flows.forEach((o, k) => { ft[k] += dt * sg[k] * (.25 + .9 * FP[k]); o.uniforms.uT.value = ft[k]; o.uniforms.uP.value = k === 1 ? 0 : ss(.01, .2, FP[k]) * (1 - win5 * .5); });
   const op = ss(1.45, 1.95, f) * (1 - ss(2.45, 2.8, f)); doors.forEach(([g, d], k) => { g.rotation.y = -d * 1.62 * ss(k * .05, .6 + k * .05, op); });
+  // inverter scelto nell'analisi: i suoi pannelli si schiariscono
+  const hn = f > .5 && f < 1.5 ? sel : -1;
+  if (hn !== hot) { hot = hn; const c = new T.Color(); panInv.forEach((k, j) => panMesh.setColorAt(j, k === hot ? c.setRGB(3.2, 2.5, 1.75) : c.setRGB(1, 1, 1))); panMesh.instanceColor.needsUpdate = true; }
   // sciatore
   const go = clamp((f - 4.6) / .4), s = mix(SK0, END, go), x = pathX(s), y = height(x, s), slope = (height(pathX(s + 1), s + 1) - height(pathX(s - 1), s - 1)) / 2;
   const dx = pathX(s + .5) - pathX(s - .5), curv = pathX(s + 2) - 2 * x + pathX(s - 2), on = win5 > .35;
@@ -484,8 +530,6 @@ function frame(f, dt, now) {
     va.set(cx, cy, cs); v1.lerp(va, k5); v1.y += Math.sin(Math.PI * k5) * 62; vb.set(hd, Math.tan(pitch), 1).normalize(); v2.lerp(vb, k5).normalize();
   }
   cam.position.set(v1.x + px * mix(5, 1.5, ss(.6, 1, f) * (1 - ss(2.4, 3, f))), v1.y, -v1.z); va.set(cam.position.x + v2.x * 100 + px * 5, cam.position.y + v2.y * 100, cam.position.z - v2.z * 100); cam.lookAt(va); cam.updateMatrixWorld();
-  va.set(cam.position.x, portrait ? 352 : 318, -1900).project(cam);
-  const nh = nameEl.offsetHeight, ny = (.5 - va.y * .5) * HH; nameEl.style.transform = `translateY(${Math.max(nh * .02 + 12, ny - nh * (portrait ? 1 : .97)) + ss(.03, .5, f) * HH}px)`; nameEl.style.visibility = f > .5 ? 'hidden' : '';
   const v = Math.abs(s - lastS); lastS = s;
   if (dt && !calm.matches && on) {
     const c = Math.min(6, v * 5 | 0); for (let k = 0; k < c; k++) { const z = pi = (pi + 1) % PN; pp[z * 3] = x + (Math.random() - .5) * .7; pp[z * 3 + 1] = y + .1; pp[z * 3 + 2] = -s + .8; const g = -Math.sign(curv || 1); pv3[z * 3] = g * (1 + Math.random() * 3); pv3[z * 3 + 1] = 1.2 + Math.random() * 2.4; pv3[z * 3 + 2] = 1 + Math.random() * 2; pl[z] = .9; }
@@ -503,7 +547,8 @@ function tick(now) {
   if (playing) { const k = (now - playing) / (calm.matches ? 1 : 11000), b = (baseHour(P0) % 24 + 24) % 24; if (k >= 1) { playing = 0; off = 0; talk(); } else off = k * 23.95 - b; dirty = true; }
   if (!dirty && (calm.matches || (skip = !skip))) return; // da fermo basta metà dei fotogrammi: scorrono solo energia, nuvole e neve
   const busy = dirty; dirty = false; const dt = Math.min(.06, raw); last = now; state(P0); page(P0); frame(P0, dt, now);
-  if (busy) { slow = raw > .034 ? slow + 1 : Math.max(0, slow - 1); if (slow > 14 && R.getPixelRatio() > .8) { R.setPixelRatio(R.getPixelRatio() * .8); R.setSize(W, HH, false); slow = 0; } }
+  // cambiare misura svuota la scena: dopo setSize va ridisegnata subito
+  if (busy) { slow = raw > .034 ? slow + 1 : Math.max(0, slow - 1); if (slow > 14 && R.getPixelRatio() > .8) { R.setPixelRatio(R.getPixelRatio() * .8); R.setSize(W, HH, false); frame(P0, 0, now); slow = 0; } }
 }
 state(P0); page(P0); frame(P0, 0, 0); root.classList.add('live'); requestAnimationFrame(tick);
 $('gl').addEventListener('webglcontextlost', e => { e.preventDefault(); root.classList.remove('live'); root.classList.add('flat'); });
