@@ -124,12 +124,12 @@ function disegna(ms) {
   // etichette
   const occ = []; for (const l of ETI) { const u = P - l.k; let o = l.min ? ss(.33, .42, u) * (1 - ss(.52, .58, u)) : ss(-.03, .06, u) * (1 - ss(l.max ? .12 : .34, l.max ? .18 : .4, u)); if (basso || por && l.pc || o < .01) { metti(l.e, 'opacity', '0'); metti(l.e, 'visibility', 'hidden'); continue; } pv.copy(l.v); l.o.localToWorld(pv).project(cam); const x = (pv.x * .5 + .5) * W, y = (.5 - pv.y * .5) * H; l.w ||= l.e.offsetWidth; const sin = l.s < 0, sin2 = !sin && x + l.w > W - 8; let xx = sin || sin2 ? x - l.w : x; l.e.classList.toggle('sx', sin || sin2); if (xx < 8) o = 0; let yy = y; for (const [a, b, c] of occ) if (Math.abs(yy - c) < 34 && xx < b && xx + l.w > a) yy = c + 34; if (o) occ.push([xx, xx + l.w, yy]); metti(l.e, 'visibility', 'visible'); metti(l.e, 'opacity', o.toFixed(3)); l.e.style.transform = `translate(${xx.toFixed(1)}px,${(yy - 17).toFixed(1)}px)`; }
 }
-let ult = 0, lenti = 0, salta = 0, prima = 0; function giro(ms) {
+let lenti = 0, bene = 0, risalite = 0, salta = 0, prima = 0; function giro(ms) {
   requestAnimationFrame(giro); const dt = ms - prima; prima = ms; if (document.hidden) return; const g = prog();
   if (Math.abs(g - P) > .0002) { P = calm ? g : P + (g - P) * (1 - Math.exp(-Math.min(80, dt) / 1000 * 9)); sporco = true; }
   sx += (mx - sx) * .05; sy += (my - sy) * .05; if (Math.abs(mx - sx) > .002) sporco = true;
   if (!sporco && (calm || (salta = !salta))) return; const mosso = sporco; sporco = false; disegna(ms);
-  if (mosso && dt < 300) { lenti = dt > 24 ? lenti + 1 : Math.max(0, lenti - .5); if (lenti > 10 && q > 0) { q--; lenti = 0; misura(true); } } // se fatica, abbassa la qualità in fretta
+  if (mosso && dt < 110) { if (dt > 24) { lenti++; bene = 0; } else { lenti = Math.max(0, lenti - .5); bene++; } if (lenti > 14 && q > 0) { q--; lenti = bene = 0; misura(true); } else if (bene > 200 && q < 2 && risalite < 2) { q++; risalite++; bene = 0; misura(true); } } // se fatica abbassa la qualità, se poi va bene la rialza (al massimo due volte)
 }
 { const c = document.createElement('canvas'); c.width = c.height = 160; const x = c.getContext('2d'), d = x.createImageData(160, 160); for (let i = 0; i < d.data.length; i += 4) { d.data[i] = d.data[i + 1] = d.data[i + 2] = Math.random() * 255; d.data[i + 3] = 7; } x.putImageData(d, 0, 0); $('velo2').style.setProperty('--g', `url(${c.toDataURL()})`); }
 // preparazione: ogni scena viene disegnata una volta in piccolo, così scorrendo non ci sono scatti
