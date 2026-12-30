@@ -1,9 +1,11 @@
 # genoria.it
 
-Sito personale di Luca Genoria. Pubblicato con GitHub Pages dal ramo `main`.
+Sito personale di Luca Genoria. Pubblicato con GitHub Pages dal ramo `main`. Nessuna compilazione.
 
 - `index.html`: testi (italiano e inglese) e stile
-- `scene.js`: scena 3D, simulazione dell'impianto, analisi degli inverter e programma della batteria
-- `three.module.min.js`: three.js 0.170 (licenza MIT)
-- `body.woff2`: Sofia Sans (licenza in `FONTS-LICENSE.txt`)
+- `scena.js`: luci, pavimento riflettente, camera, etichette, navigazione
+- `modelli.js`: oggetti 3D (pannello, batterie, trasformatore, contatore, cavo)
+- `three.module.min.js`, `RoundedBoxGeometry.js`, `BufferGeometryUtils.js`: three.js 0.170 (licenza MIT in `THREE-LICENSE.txt`)
+- `archivo.woff2`: carattere Archivo (licenza in `FONTS-LICENSE.txt`)
 - `og.jpg`: anteprima quando il link viene condiviso
+- `icon.svg`: icona del sito
