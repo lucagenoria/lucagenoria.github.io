@@ -134,7 +134,7 @@ let ult = 0, lenti = 0, salta = 0, prima = 0; function giro(ms) {
 { const c = document.createElement('canvas'); c.width = c.height = 160; const x = c.getContext('2d'), d = x.createImageData(160, 160); for (let i = 0; i < d.data.length; i += 4) { d.data[i] = d.data[i + 1] = d.data[i + 2] = Math.random() * 255; d.data[i + 3] = 7; } x.putImageData(d, 0, 0); $('velo2').style.setProperty('--g', `url(${c.toDataURL()})`); }
 // preparazione: ogni scena viene disegnata una volta in piccolo, così scorrendo non ci sono scatti
 root.classList.add('on'); misura();
-{ let k = 1; const vero = prog; const passo = () => { if (k <= 6) { P = k === 6 ? 6 : k + (k === 2 ? .45 : .1); R.setPixelRatio(.2); R.setSize(W, H, false); disegna(0); k++; requestAnimationFrame(passo); return; }
+{ let k = 0; const vero = prog, giri = [0, 1.1, 1.56, 2.1, 2.45, 2.62, 3.1, 3.56, 4.1, 4.56, 5.1, 5.56, 6]; const passo = () => { if (k < giri.length) { P = giri[k]; R.setPixelRatio(.2); R.setSize(W, H, false); disegna(0); k++; requestAnimationFrame(passo); return; }
     P = vero(); pronto = true; misura(true); root.classList.add('luce'); requestAnimationFrame(giro); };
   tops = secs.map(s => s.offsetTop); requestAnimationFrame(passo); }
 window.__b = { d: (p, ms) => { P = p; disegna(ms); }, R, S, info: () => ({ q, pr }) };
