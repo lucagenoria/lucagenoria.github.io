@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="it" data-l="it"><head><meta charset="utf-8"><title>Luca Genoria</title>
+<meta name="description" content="Luca Genoria, Asset Manager per impianti fotovoltaici e sistemi di accumulo (BESS). Lavoro, percorso e contatti.">
+<meta name="viewport" content="width=device-width,initial-scale=1, viewport-fit=cover">
+<link rel="canonical" href="https://genoria.it/">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://genoria.it/">
+<meta property="og:title" content="Luca Genoria">
+<meta property="og:description" content="Asset Manager per impianti fotovoltaici e sistemi di accumulo">
+<meta property="og:image" content="https://genoria.it/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0c0e11">
+<link rel="preload" href="archivo.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:Ar;src:url(archivo.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:swap}
+:root{color-scheme:dark;--bg:#0c0e11;--ink:#fbfaf8;--soft:#d9d8d5;--cu:#f0a67f;--pad:clamp(20px,5vw,88px)}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font:450 clamp(18px,1.32vw,22px)/1.5 Ar,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
+[data-l=it] .en,[data-l=en] .it{display:none!important}
+a{color:inherit;text-underline-offset:.28em;text-decoration-thickness:1.5px;text-decoration-color:var(--cu)}a:hover{text-decoration-thickness:3px}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+h1,h2{margin:0;font-weight:600;font-stretch:112%;letter-spacing:-.03em;line-height:1.02;text-wrap:balance}
+h1{font-size:clamp(46px,7.6vw,128px)}h2{font-size:clamp(36px,4.5vw,76px)}
+p{margin:0}
+:focus-visible{outline:3px solid var(--cu);outline-offset:4px;border-radius:3px}
+#gl{position:fixed;inset:0;width:100%;height:100lvh;opacity:0;transition:opacity 1.4s}.luce #gl{opacity:1}
+/* velo scuro sotto i testi: garantisce il contrasto su qualunque immagine */
+#velo{position:fixed;z-index:1;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(12,14,17,.94) 0,rgba(12,14,17,.8) 26%,transparent 50%);opacity:0}
+#velo0{position:fixed;z-index:1;inset:0;pointer-events:none;background:linear-gradient(transparent 30%,rgba(12,14,17,.78) 62%,rgba(12,14,17,.95) 88%)}
+#velo2{position:fixed;z-index:1;inset:0;pointer-events:none;background:var(--g,none),linear-gradient(rgba(12,14,17,.88),rgba(12,14,17,.6) 7%,transparent 16%,transparent 68%,rgba(12,14,17,.86) 90%)}
+header{position:fixed;z-index:6;inset:0 0 auto;display:flex;justify-content:flex-end;align-items:center;gap:8px 30px;padding:calc(14px + env(safe-area-inset-top,0px)) var(--pad) 0;font-size:17px;font-weight:550}
+#nome{margin-right:auto;font-weight:650;font-stretch:108%;min-height:44px;opacity:0}
+#nav{display:flex;gap:30px}#nav button{min-height:44px}#nav button:hover,#nav [aria-current=true]{text-decoration:underline;text-decoration-color:var(--cu);text-decoration-thickness:2px;text-underline-offset:8px}
+.lang{display:flex}.lang button{min-width:44px;min-height:44px;color:#b9bbbd}.lang [aria-pressed=true]{color:var(--ink);text-decoration:underline;text-decoration-color:var(--cu);text-decoration-thickness:2px;text-underline-offset:8px}
+#mb{display:none;min-height:44px}
+main{position:relative;z-index:3}
+section{position:relative}.on section{height:300svh}.on #s0{height:210svh}.on #s2{height:440svh}.on #s5{height:270svh}.on #s6{height:100svh}
+.t{min-height:60svh;padding:90px var(--pad) 110px;display:flex;flex-direction:column;justify-content:center}
+.on .t{position:fixed;inset:0;height:100svh;pointer-events:none}.on:not(.luce) section:not(#s0) .t{visibility:hidden}.on .t>*{transform:translateY(var(--y,0))}.t a{pointer-events:auto}
+.t>*{max-width:min(35vw,620px)}
+.t .lead{margin-top:.85em;font-size:clamp(20px,1.75vw,30px);line-height:1.36;font-weight:500}
+.t .piu{margin-top:1em;color:var(--soft);max-width:min(32vw,470px)}
+#s0 .t{justify-content:flex-end;padding-bottom:clamp(120px,17svh,176px)}#s0 .t>*{max-width:none}#s0 .lead{font-size:clamp(21px,2.1vw,36px);margin-top:.6em}
+.cv{list-style:none;margin:1.5em 0 0;padding:0}.cv li{padding:.72em 0;border-top:1px solid #5b6066;line-height:1.4;color:var(--soft)}.cv b{display:block;font-weight:650;color:var(--ink);font-size:1.12em;line-height:1.3}
+.links{display:flex;flex-wrap:wrap;gap:4px 34px;margin-top:1.1em;font-weight:600;font-size:clamp(20px,1.7vw,28px)}.links a{min-height:48px;display:inline-flex;align-items:center}
+/* etichette dei componenti */
+#eti{position:fixed;inset:0;z-index:2;pointer-events:none;overflow:hidden}
+.l{position:absolute;left:0;top:0;height:34px;display:flex;align-items:center;padding-left:52px;font-size:16px;font-weight:550;white-space:nowrap;opacity:0;visibility:hidden}
+.l span{background:rgba(10,12,15,.88);padding:5px 12px;border-radius:4px}
+.l::before{content:"";position:absolute;left:0;width:52px;height:1.5px;background:var(--cu)}.l::after{content:"";position:absolute;left:-4px;width:9px;height:9px;border-radius:50%;background:var(--cu)}
+.l.sx{padding:0 52px 0 0}.l.sx::before{left:auto;right:0}.l.sx::after{left:auto;right:-4px}
+/* filo: dal pannello al trader */
+#filo{position:fixed;z-index:4;left:var(--pad);right:var(--pad);bottom:calc(20px + env(safe-area-inset-bottom,0px));display:grid;grid-template-columns:repeat(4,1fr);opacity:0;transition:opacity .4s}.luce #filo{opacity:1}
+#filo::before,#filo::after{content:"";position:absolute;left:0;right:0;top:7px;height:2px;background:#4a4f55}#filo::after{background:var(--cu);transform-origin:0 0;transform:scaleX(calc(var(--p,0)*.75))}
+#filo button{position:relative;z-index:1;text-align:left;padding-top:22px;min-height:48px;font-size:16px;font-weight:550;color:#c9cacb}#filo button::before{content:"";position:absolute;left:0;top:1px;width:14px;height:14px;border-radius:50%;background:var(--bg);border:2px solid #7b8087}
+#filo button:hover,#filo [aria-current=true]{color:var(--ink)}#filo [aria-current=true]::before{background:var(--cu);border-color:var(--cu)}
+@media(max-width:860px){#mb{display:block}#nav{display:none;position:absolute;top:calc(100% + 4px);right:var(--pad);flex-direction:column;gap:0;background:#1a1d21;border-radius:6px;padding:8px 22px}.open #nav{display:flex}#nav button{text-align:left;min-width:130px}header{gap:8px 18px}}
+@media(max-aspect-ratio:17/20){
+ #velo{background:linear-gradient(rgba(12,14,17,.96) 0,rgba(12,14,17,.88) 31%,transparent 50%)}
+ .t{justify-content:flex-start;padding-top:calc(84px + env(safe-area-inset-top,0px))}.t>*,.t .piu{max-width:36ch}.t .lead{margin-top:.6em;font-size:clamp(19px,2.9vw,28px)}.t .piu{margin-top:.6em;font-size:clamp(17px,2.2vw,21px)}
+ h2{font-size:clamp(33px,6vw,58px)}.cv{margin-top:.9em;font-size:clamp(17px,2.2vw,21px)}.cv li{padding:.5em 0}.l{font-size:14px;height:30px;padding-left:30px}.l span{padding:4px 9px}.l::before{width:30px}.l.sx{padding:0 30px 0 0}
+ #filo button{font-size:clamp(13px,3.4vw,16px)}}
+@media(max-height:720px) and (max-aspect-ratio:17/20){.t{padding-top:70px}h2{font-size:30px}.cv{font-size:15.5px;margin-top:.6em}.cv li{padding:.36em 0;line-height:1.3}.t .lead{font-size:18px}}
+@media(max-height:500px){.t{padding:52px var(--pad) 58px}h1{font-size:54px}h2{font-size:29px}.t>*{max-width:42vw}.t .lead{font-size:17px;margin-top:.4em}.t .piu{font-size:15px;margin-top:.4em;max-width:42vw}.cv{font-size:14px;margin-top:.5em}.cv li{padding:.22em 0}.cv b{display:inline;margin-right:.5em}#s0 .t{padding-bottom:74px}#filo{bottom:6px}#filo button{font-size:14px;padding-top:16px;min-height:38px}.links{font-size:18px;margin-top:.3em}#s5 .t{padding-bottom:12px}}
+.flat #gl,.flat #eti,.flat #filo,.flat #velo0,.flat #velo,.flat #velo2{display:none}.flat section{height:auto!important}.flat .t{height:auto;padding-block:9svh}.flat .t>*{max-width:40ch}.flat #nome{opacity:1}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<script type="importmap">{"imports":{"three":"./three.module.min.js"}}</script>
+</head><body>
+<canvas id="gl" aria-hidden="true"></canvas><div id="velo0" aria-hidden="true"></div><div id="velo" aria-hidden="true"></div><div id="velo2" aria-hidden="true"></div><div id="eti" aria-hidden="true"></div>
+<header id="testa"><button id="nome" data-k="0">Luca Genoria</button>
+<nav id="nav" aria-label="Sezioni / Sections"><button data-k="1"><span class="it">Lavoro</span><span class="en">Work</span></button><button data-k="5"><span class="it">Percorso</span><span class="en">Background</span></button><button data-k="6"><span class="it">Contatti</span><span class="en">Contact</span></button></nav>
+<button id="mb" aria-expanded="false" aria-controls="nav">Menu</button>
+<div class="lang" role="group" aria-label="Lingua / Language"><button id="it" lang="it" aria-label="Italiano">IT</button><button id="en" lang="en" aria-label="English">EN</button></div></header>
+<main>
+<section id="s0"><div class="t"><h1>Luca Genoria</h1><p class="lead"><span class="it">Asset Manager per impianti fotovoltaici e sistemi di accumulo</span><span class="en">Asset Manager for solar plants and battery storage</span></p></div></section>
+<section id="s1"><div class="t"><h2><span class="it">Il pannello produce</span><span class="en">The panel generates</span></h2><p class="lead"><span class="it">Analizzo il rendimento degli impianti fotovoltaici.</span><span class="en">I analyse the performance of solar plants.</span></p></div></section>
+<section id="s2"><div class="t"><h2><span class="it">La batteria accumula</span><span class="en">The battery stores</span></h2><p class="lead"><span class="it">Analizzo le prestazioni dei sistemi di accumulo (BESS).</span><span class="en">I analyse the performance of battery energy storage systems (BESS).</span></p></div></section>
+<section id="s3"><div class="t"><h2><span class="it">La cabina collega alla rete</span><span class="en">The substation connects to the grid</span></h2><p class="lead"><span class="it">Seguo l’adeguamento dei sistemi alle richieste del distributore di rete (DSO).</span><span class="en">I oversee system upgrades to meet the requirements of the grid operator (DSO).</span></p></div></section>
+<section id="s4"><div class="t"><h2><span class="it">Il contatore misura</span><span class="en">The meter measures</span></h2><p class="lead"><span class="it">Gestisco la fatturazione dell’energia ai trader.</span><span class="en">I manage energy invoicing to traders.</span></p></div></section>
+<section id="s5"><div class="t"><h2><span class="it">Percorso</span><span class="en">Background</span></h2><ol class="cv">
+<li><b>Asset Manager, PV &amp; BESS</b>Sunprime, <span class="it">oggi</span><span class="en">today</span></li>
+<li><b>Energy Engineer</b>Fondazione Milano Cortina 2026, <span class="it">dieci mesi fino a marzo 2026</span><span class="en">ten months until March 2026</span></li>
+<li><b><span class="it">Laurea magistrale in ingegneria energetica</span><span class="en">Master’s degree in Energy Engineering</span></b><span class="it">Libera Università di Bolzano</span><span class="en">Free University of Bozen-Bolzano</span></li>
+<li><b><span class="it">Laurea triennale in ingegneria civile</span><span class="en">Bachelor’s degree in Civil Engineering</span></b><span class="it">Università di Trento</span><span class="en">University of Trento</span></li></ol></div></section>
+<section id="s6"><div class="t"><h2><span class="it">Contatti</span><span class="en">Contact</span></h2><div class="links"><a href="https://www.linkedin.com/in/lucagenoria/">LinkedIn</a><a href="https://www.instagram.com/lucagenoria">Instagram</a><a href="https://www.facebook.com/luca.genoria/">Facebook</a></div><p class="piu"><span class="it">Sono anche maestro di sci: ogni tanto insegno a Cortina d’Ampezzo con la scuola M’Over.</span><span class="en">I’m also a ski instructor: now and then I teach in Cortina d’Ampezzo with the M’Over ski school.</span></p></div></section>
+</main>
+<nav id="filo" aria-label="Dal pannello al trader / From panel to trader"><button data-k="1"><span class="it">Fotovoltaico</span><span class="en">Solar</span></button><button data-k="2"><span class="it">Batterie</span><span class="en">Batteries</span></button><button data-k="3"><span class="it">Rete</span><span class="en">Grid</span></button><button data-k="4"><span class="it">Mercato</span><span class="en">Market</span></button></nav>
+<script type="module" src="scena.js"></script>
+</body></html>
